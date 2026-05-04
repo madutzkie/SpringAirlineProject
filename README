@@ -1,0 +1,12 @@
+Final Project for Spring Boot Project showing a sample Airline Page.
+This project uses spring web mvc, thymeleaf, and docker.
+It will demonstrate the use of API from airlabs.
+
+How to Build and Run:
+1. Build the dockerfile using the following command:
+"docker build -t airline-app ."
+
+2. After build completes run the docker image using the following command:
+"docker run -p 8080:8080 -e API_KEY=<API KEY> airline-app
+
+3. Open your browser and go to "http://localhost:8080"

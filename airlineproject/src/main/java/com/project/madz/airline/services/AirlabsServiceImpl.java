@@ -1,0 +1,89 @@
+package com.project.madz.airline.services;
+
+import java.util.Collections;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import com.project.madz.airline.model.Airline;
+import com.project.madz.airline.model.Airport;
+import com.project.madz.airline.model.Flight;
+import com.project.madz.airline.modelwrapper.AirlineWrapper;
+import com.project.madz.airline.modelwrapper.AirportWrapper;
+import com.project.madz.airline.modelwrapper.FlightWrapper;
+
+/**
+ * Implementation of AirLabService
+ */
+@Service
+public class AirlabsServiceImpl implements AirlabsService{
+
+    private static final String URL = "https://airlabs.co/api/v9/";
+    private Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Value("${API_KEY}")
+    public String API_KEY;
+
+    private RestTemplate restTemplate;
+
+    public AirlabsServiceImpl(RestTemplate restTemplate){
+        this.restTemplate = restTemplate;
+    }
+
+    /**
+     * View Airlines
+     */
+    @Override
+    public List<Airline> viewAirlines() {
+        this.logger.info("-- START ViewAirlines ");
+        UriComponentsBuilder uri = UriComponentsBuilder
+            .fromUriString(URL)
+            .path("airlines")
+            .queryParam("api_key", API_KEY);
+
+        ResponseEntity<AirlineWrapper> response = this.restTemplate.getForEntity(uri.toUriString(), AirlineWrapper.class);   
+        AirlineWrapper wrapper = response.getBody();
+        return wrapper != null ? wrapper.getResponse() : Collections.emptyList();  
+    }
+
+    /**
+     * View Airports
+     */
+    @Override
+    public List<Airport> viewAirports() {
+       this.logger.info("-- START viewAirports");
+       UriComponentsBuilder uri = UriComponentsBuilder
+            .fromUriString(URL)
+            .path("airports")
+            .queryParam("api_key", API_KEY);
+
+        ResponseEntity<AirportWrapper> response = this.restTemplate.getForEntity(uri.toUriString(), AirportWrapper.class);   
+        AirportWrapper wrapper = response.getBody();
+        return wrapper != null ? wrapper.getResponse() : Collections.emptyList();
+    }
+
+    /**
+     * Search Flights based on dep_iata
+     */
+    @Override
+    public List<Flight> searchFlight(String dep_iata) {
+        this.logger.info("-- START SearchFlight " + dep_iata);
+        UriComponentsBuilder uri = UriComponentsBuilder
+            .fromUriString(URL)
+            .path("flights")
+            .queryParam("api_key", API_KEY)
+            .queryParam("dep_iata", dep_iata);
+
+        ResponseEntity<FlightWrapper> response = this.restTemplate.getForEntity(uri.toUriString(), FlightWrapper.class);   
+        FlightWrapper wrapper = response.getBody();
+        return wrapper != null ? wrapper.getResponse() : Collections.emptyList();
+    }
+
+    
+}
